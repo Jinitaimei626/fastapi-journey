@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from typing import List
 from schemas import TodoCreate, TodoResponse
 
-router = APIRouter(prefix="/todos", tags=["Todo管理"])
+router = APIRouter(prefix='/todos',tags=['手打练习'])
 
 fake_db: List[TodoResponse] = []
 current_id = 1

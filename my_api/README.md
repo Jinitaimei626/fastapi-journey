@@ -61,3 +61,9 @@
 **核心命令**：
 - 启动服务：`uvicorn main:app --reload`
 - 查看文档：浏览器访问 `http://127.0.0.1:8000/docs`
+
+### Day 4：工程分层与全局异常处理（2026-12-03）
+- **重构分层**：将单一 main.py 拆分为 schemas（数据模型）、routers（路由）、exceptions（异常拦截）和 main（主入口）。
+- **APIRouter**：使用 APIRouter 实现了业务模块化，并统一配置 prefix 前缀。
+- **全局异常拦截**：实现了 HTTPException 和未知 Exception 的全局拦截器，统一了错误响应结构（code/message/data）。
+- **自定义响应头**：在全局异常中注入了 `X-Error-Handler`，通过 F12 验证成功。
