@@ -62,11 +62,15 @@
 - 启动服务：`uvicorn main:app --reload`
 - 查看文档：浏览器访问 `http://127.0.0.1:8000/docs`
 
+
+
 ### Day 4：工程分层与全局异常处理（2026-12-03）
 - **重构分层**：将单一 main.py 拆分为 schemas（数据模型）、routers（路由）、exceptions（异常拦截）和 main（主入口）。
 - **APIRouter**：使用 APIRouter 实现了业务模块化，并统一配置 prefix 前缀。
 - **全局异常拦截**：实现了 HTTPException 和未知 Exception 的全局拦截器，统一了错误响应结构（code/message/data）。
 - **自定义响应头**：在全局异常中注入了 `X-Error-Handler`，通过 F12 验证成功。
+
+
 
 ### Day 5：自动化测试基础（2026-12-11）
 - **工具引入**：安装 pytest 和 httpx，引入 TestClient 模拟客户端。
@@ -75,3 +79,24 @@
   1. 测试文件必须命名为 test_*.py，测试函数必须以 test_ 开头，否则 pytest 无法收集。
   2. 路径必须以正斜杠 `/` 开头（如 `/todos/1`），不能写成 Windows 风格的反斜杠。
   3. 测试文件与业务文件必须解耦，避免循环导入。
+
+
+### Day 6-7：工程代码质检与真实数据库接入（2026-12-11）
+
+**今日目标**：引入 Ruff 规范代码，弃用假数据列表，接入 SQLAlchemy 实现真实数据库持久化，并实现测试环境隔离。
+
+**实际完成**：
+1. **代码格式化**：使用 `ruff check . --fix` 和 `ruff format .` 对整个项目进行了格式化和静态检查，清理了无用导入和死代码。
+2. **接入 SQLAlchemy**：
+   - 创建 `database.py`：配置 SQLite 引擎、会话工厂（SessionLocal）和依赖注入函数（`get_db`）。
+   - 创建 `models.py`：定义 `TodoModel`，建立 ORM 映射关系，成功在本地生成 `app.db` 文件。
+   - 重构 `main.py`：引入 Base 和 models，使用 `Base.metadata.create_all()` 在启动时自动建表。
+   - 重构 `routers/todos.py`：全部改为通过 `db: Session = Depends(get_db)` 注入数据库会话，使用 `db.add()`、`db.commit()` 和 `db.query()` 实现真实增删改查。
+3. **自动化测试隔离**：
+   - 弃用内存数据库（避免多连接不共享表的问题），改用本地临时文件 `test.db`。
+   - 使用 `app.dependency_overrides` 重写 `get_db`，将测试请求全部引流到测试库，彻底解决测试数据污染真实数据库的问题。
+   - 使用 `@pytest.fixture(autouse=True)` 在每次测试前自动重建表，确保测试环境绝对纯净。
+
+**核心坑点与解决**：
+- **Pydantic 字段映射报错**：ORM 模型中的 `id` 与响应模型的 `todo_id` 名称不一致，导致 500 错误。通过在 `TodoResponse` 中配置 `model_config = ConfigDict(from_attributes=True)` 解决。
+- **测试断言 KeyError**：全局异常返回的字典中 key 名为 `status_code`，但测试代码里去取 `code`，导致测试失败。保持全局统一规范后通过。

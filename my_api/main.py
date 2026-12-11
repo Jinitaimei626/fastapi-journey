@@ -1,8 +1,12 @@
 from exception import global_exception_handler, http_exception_handler
 from fastapi import FastAPI, HTTPException
 from routers import todos
+from database import engine,Base
+import models
 
 app = FastAPI()
+
+Base.metadata.create_all(bind=engine)
 
 app.include_router(todos.router)
 

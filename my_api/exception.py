@@ -9,7 +9,7 @@ def error_format(status_code: int, message: str, custom_header: dict = None):
 
     return JSONResponse(
         status_code=status_code,
-        content={"status_code": status_code, "message": message, "data": None},
+        content={"code": status_code, "message": message, "data": None},
         headers=headers,
     )
 
