@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from typing import List
 from schemas import TodoCreate, TodoResponse
 
+
 router = APIRouter(prefix='/todos',tags=['手打练习'])
 
 fake_db: List[TodoResponse] = []
@@ -45,3 +46,5 @@ def delete(todo_id:int):
             fake_db.pop(index)
             return 'Deleted Successfully'
     raise HTTPException(status_code = 404,detail = 'todo not found')
+
+

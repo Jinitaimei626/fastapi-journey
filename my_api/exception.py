@@ -2,7 +2,7 @@ from fastapi import Request,HTTPException
 from fastapi.responses import JSONResponse
 
 def error_format(status_code:int,message:str,custom_header:dict=None):
-    headers = {'X-Exception-Handler':'GlobalExpection'}
+    headers = {'X-Exception-Handler':'GlobalException'}
     if custom_header:
         headers.update(custom_header)
 
