@@ -1,7 +1,25 @@
+# 虚拟环境（不管建在哪一层，都忽略）
 venv/
+.venv/
+
+# Python 缓存文件（重点！就是刚才截图里那些烦人的东西）
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# 数据库文件（不管是 app.db 还是 test.db）
 *.db
+
+# 测试与代码检查工具的缓存
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+
+# VS Code 编辑器配置（个人的，不用传上去）
 .vscode/
+PLAN.md
+
+# 操作系统自带的垃圾文件
+.DS_Store
+Thumbs.db

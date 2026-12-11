@@ -1,16 +1,41 @@
-# fastapi-journey
+# 🚀 FastAPI 后端工程化实战
 
-## 项目目标
-从零学习 FastAPI 工程化开发，最终产出一个可部署、可讲清楚的 RESTful API 服务。
+一个从零开始、按企业级工程规范构建的 RESTful API 后端服务。
 
-## 学习计划
-- 第 1 周：跑通 CRUD + 重写 + 测试
-- 第 2 周：数据库 + 分层 + JWT + 并发
-- 第 3 周：Docker + 部署 + 文档
+## 🛠️ 技术栈
+- **Web 框架**: FastAPI
+- **数据库/ORM**: SQLite / SQLAlchemy 2.0
+- **数据校验**: Pydantic v2
+- **测试框架**: Pytest + HTTPX
+- **代码规范**: Ruff (替代 Flake8 + Black)
+- **版本控制**: Git (Conventional Commits)
+
+## 📂 项目结构
+```text
+my_api/
+├── routers/       # 业务路由层
+├── tests/         # 自动化测试集
+├── database.py    # 数据库连接与会话管理
+├── models.py      # SQLAlchemy 数据库模型
+├── schemas.py     # Pydantic 数据校验模型
+├── exceptions.py  # 全局异常拦截器
+└── main.py        # 应用入口
+
+
+安装依赖：pip install fastapi uvicorn sqlalchemy pytest httpx
+
+进入目录：`cd my_api`
+
+启动服务：`uvicorn main:app --reload`
+
+访问文档：http://127.0.0.1:8000/docs
+
+运行测试：pytest -v
 
 ## 目录说明
 
-
+<details>
+<summary>👉 点击查看学习日记（Day 1 - Day 7）</summary>
 
 ### Day 1：环境配置与工程初始化（2026-11-30）
 
@@ -100,3 +125,7 @@
 **核心坑点与解决**：
 - **Pydantic 字段映射报错**：ORM 模型中的 `id` 与响应模型的 `todo_id` 名称不一致，导致 500 错误。通过在 `TodoResponse` 中配置 `model_config = ConfigDict(from_attributes=True)` 解决。
 - **测试断言 KeyError**：全局异常返回的字典中 key 名为 `status_code`，但测试代码里去取 `code`，导致测试失败。保持全局统一规范后通过。
+
+
+
+</details>
