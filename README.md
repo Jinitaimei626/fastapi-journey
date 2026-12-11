@@ -20,7 +20,7 @@ my_api/
 ├── schemas.py     # Pydantic 数据校验模型
 ├── exceptions.py  # 全局异常拦截器
 └── main.py        # 应用入口
-
+```
 
 安装依赖：pip install fastapi uvicorn sqlalchemy pytest httpx
 
@@ -32,7 +32,7 @@ my_api/
 
 运行测试：pytest -v
 
-## 目录说明
+## 📂 目录说明
 
 <details>
 <summary>👉 点击查看学习日记（Day 1 - Day 7）</summary>
