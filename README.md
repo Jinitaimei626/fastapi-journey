@@ -127,5 +127,31 @@ my_api/
 - **测试断言 KeyError**：全局异常返回的字典中 key 名为 `status_code`，但测试代码里去取 `code`，导致测试失败。保持全局统一规范后通过。
 
 
+### Day 8：引入 JWT 认证与接口级权限拦截（2026-12-12）
+
+**今日目标**：为 API 增加用户认证体系，确保只有合法登录的用户才能操作业务数据。
+
+**实际完成**：
+1. **安全配置（auth_config.py）**：
+   - 引入 `passlib` + `bcrypt` 对用户密码进行哈希加密，杜绝明文存储风险。
+   - 引入 `PyJWT` 实现 Token 的签发，设置 Token 过期时间（30 分钟）。
+2. **用户模块开发**：
+   - 新增 `UsersModel` 数据库表，并在 `schemas.py` 中分离了 `UserCreate`（注册输入）与 `UserResponse`（输出）模型，做到安全隔离。
+   - 新建 `routers/users.py`，实现 `/register`（用户注册）和 `/login`（登录换 Token）接口。
+3. **接口级权限拦截（依赖注入）**：
+   - 新建 `dependencies.py`，利用 `OAuth2PasswordBearer` 拦截请求头中的 `Bearer Token`。
+   - 编写 `get_current_user` 鉴权守卫，解码 JWT Token 并校验签名与过期时间。
+   - 在 `routers/todos.py` 的写操作接口中注入 `Depends(get_current_user)`，实现未登录请求直接报 401。
+
+**技术选型与深度踩坑记录**：
+- **抛弃 python-jose 拥抱 PyJWT**：由于官方教程推荐的 `python-jose` 维护停滞且存在底层依赖安全漏洞，本项目改用社区更活跃、轻量且安全的 `PyJWT` 进行 Token 编解码。
+- **Swagger 表单鉴权报 422 坑（重点）**：
+  - **现象**：在 Swagger UI 右上角直接输入账号密码登录，报 `422 Unprocessable Content`。
+  - **原因**：Swagger 触发表单鉴权时，发送的是 `x-www-form-urlencoded` 表单数据，而后端接口原本使用 `UserCreate` Pydantic 模型，强制要求接收 JSON 格式，导致格式不匹配被直接拒绝。
+  - **解决**：引入 `python-multipart` 库，并将登录接口的参数改为 `form_data: OAuth2PasswordRequestForm = Depends()`，完美适配了 OAuth2 标准和 Swagger UI 的交互。
+- **Windows PowerShell 的 JSON 传参坑**：在终端用 `curl` 测试带 Token 的 POST 请求时，PowerShell 会吞掉 JSON 里的双引号导致 `JSON decode error`。需使用 `\"` 进行转义，或者直接用 Swagger UI 测试。
+
+
+
 
 </details>
