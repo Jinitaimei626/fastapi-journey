@@ -1,6 +1,7 @@
 from auth_config import creat_access_token, get_password_hash, verify_password
 from database import get_db
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import OAuth2PasswordRequestForm
 from models import UsersModel
 from schemas import Token, UserCreate, UserResponse
 from sqlalchemy.orm import session
@@ -27,11 +28,11 @@ def register(user: UserCreate, db: session = Depends(get_db)):
 
 # 登录
 @router.post("/login", response_model=Token)
-def login(user: UserCreate, db: session = Depends(get_db)):
+def login(form_data: OAuth2PasswordRequestForm = Depends(), db: session = Depends(get_db)):
     # 查找用户
-    db_user = db.query(UsersModel).filter(UsersModel.username == user.username).first()
+    db_user = db.query(UsersModel).filter(UsersModel.username == form_data.username).first()
     # 校验密码
-    if not db_user or not verify_password(user.password, db_user.hashed_password):
+    if not db_user or not verify_password(form_data.password, db_user.hashed_password):
         raise HTTPException(status_code=401, detail="用户名或密码错误")
     # 生成token
     access_token = creat_access_token(data={"sub": db_user.username})
