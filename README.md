@@ -152,6 +152,29 @@ my_api/
 - **Windows PowerShell 的 JSON 传参坑**：在终端用 `curl` 测试带 Token 的 POST 请求时，PowerShell 会吞掉 JSON 里的双引号导致 `JSON decode error`。需使用 `\"` 进行转义，或者直接用 Swagger UI 测试。
 
 
+### Day 9：Docker 容器化与项目工程化重构（2026-12-13）
+
+**今日目标**：告别“本地能跑就行”的纯手工环境，将整个 API 服务打包为轻量级 Docker 镜像，实现“一次构建，处处运行”。
+
+**实际完成**：
+1. **Docker 容器化配置**：
+   - 编写 `Dockerfile`，基于 `python:3.13-slim` 构建，配置了清华源加速依赖安装，并规范了容器的暴露端口与启动命令（`0.0.0.0`）。
+   - 编写 `.dockerignore`，排除了 `venv`、`__pycache__`、`*.db` 等本地无用文件，减小镜像体积并避免数据泄露。
+   - 使用 `pip freeze` 生成 `requirements.txt`，确保依赖的版本一致性。
+2. **架构路径重构（绝对导入）**：
+   - 解决了本地运行与容器运行工作目录不一致的问题。将业务代码中的相对导入（如 `from database import ...`）全部重构为包级别的绝对导入（如 `from my_api.database import ...`）。
+   - 同步更新了 Pytest 测试代码中的导入路径。
+3. **镜像构建与运行验证**：
+   - 成功通过 `docker build -t my-fastapi-app .` 构建镜像。
+   - 使用 `docker run -d -p 8000:8000` 启动容器，并在浏览器中验证 Swagger UI 与所有增删改查、JWT 认证接口均正常运行。
+
+**核心坑点与解决**：
+- **拉取基础镜像超时**：因国内网络原因拉取 `registry-1.docker.io` 镜像失败。通过修改 Docker Desktop 的 `daemon.json`，配置国内镜像加速器（`registry-mirrors`）解决。
+- **构建时报找不到 `requirements.txt`**：因为文件放在子目录中，而 `Dockerfile` 的 `COPY` 指令按根目录执行。将其移至根目录并在 `COPY` 指令中显式声明解决。
+- **容器闪退报 `ModuleNotFoundError`**：排查发现是在修改绝对导入时，误将第三方库（如 `sqlalchemy`）也加了 `my_api.` 前缀。重新梳理本地自定义模块与第三方库的导入路径后修复。
+
+
+
 
 
 </details>

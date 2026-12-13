@@ -1,5 +1,5 @@
 import jwt
-from auth_config import ALGORITHM, SECRET_KEY
+from my_api.auth_config import ALGORITHM, SECRET_KEY
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import InvalidTokenError

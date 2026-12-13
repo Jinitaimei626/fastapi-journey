@@ -1,7 +1,7 @@
-from database import Base, engine
-from exception import global_exception_handler, http_exception_handler
+from my_api.database import Base, engine
+from my_api.exception import global_exception_handler, http_exception_handler
 from fastapi import FastAPI, HTTPException
-from routers import todos, users
+from my_api.routers import todos, users
 
 app = FastAPI()
 

@@ -1,9 +1,9 @@
 import os
 
 import pytest
-from database import Base, get_db
+from my_api.database import Base, get_db
 from fastapi.testclient import TestClient
-from main import app
+from my_api.main import app
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 

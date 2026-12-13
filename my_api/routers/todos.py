@@ -1,8 +1,8 @@
-from database import get_db
-from dependencies import get_current_user
+from my_api.database import get_db
+from my_api.dependencies import get_current_user
 from fastapi import APIRouter, Depends, HTTPException
-from models import TodoModel
-from schemas import TodoCreate, TodoResponse
+from my_api.models import TodoModel
+from my_api.schemas import TodoCreate, TodoResponse
 from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/todos", tags=["todo管理"])

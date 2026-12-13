@@ -1,9 +1,9 @@
-from auth_config import creat_access_token, get_password_hash, verify_password
-from database import get_db
+from my_api.auth_config import creat_access_token, get_password_hash, verify_password
+from my_api.database import get_db
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
-from models import UsersModel
-from schemas import Token, UserCreate, UserResponse
+from my_api.models import UsersModel
+from my_api.schemas import Token, UserCreate, UserResponse
 from sqlalchemy.orm import session
 
 router = APIRouter(prefix="/users", tags=["用户管理"])

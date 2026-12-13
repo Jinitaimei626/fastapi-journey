@@ -1,4 +1,4 @@
-from database import Base
+from my_api.database import Base
 from sqlalchemy import Boolean, Column, Integer, String
 
 
