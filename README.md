@@ -35,7 +35,7 @@ my_api/
 ## 📂 目录说明
 
 <details>
-<summary>👉 点击查看学习日记（Day 1 - Day 7）</summary>
+<summary>👉 点击查看学习日记（Day 1 - Day 10）</summary>
 
 ### Day 1：环境配置与工程初始化（2026-11-30）
 
@@ -174,7 +174,18 @@ my_api/
 - **容器闪退报 `ModuleNotFoundError`**：排查发现是在修改绝对导入时，误将第三方库（如 `sqlalchemy`）也加了 `my_api.` 前缀。重新梳理本地自定义模块与第三方库的导入路径后修复。
 
 
+### Day 10：异步并发实战与性能压测（2026-12-14）
 
+**今日目标**：掌握 `asyncio` 异步编程，并使用压测工具定位接口性能瓶颈。
+
+**实际完成**：
+1. **异步并发验证**：新增 `/test/concurrent` 路由，通过 `asyncio.gather` 并发执行多个 I/O 任务，验证了异步在 I/O 密集型场景下的性能优势（3个2秒任务总耗时仅2秒）。
+2. **Locust 压测登录接口**：使用 Locust 对 `POST /users/login` 进行压测。发现因 `bcrypt` 哈希计算属于 CPU 密集型任务，导致单进程下事件循环阻塞，RPS 约为 12.5。
+3. **多进程优化**：通过 `uvicorn --workers 4` 启动多进程，成功绕过 GIL 的限制。压测数据显示，RPS 提升至 17.3，中位数响应时间从 2100ms 降至 1200ms，有效分摊了 CPU 计算压力。
+
+**核心认知**：
+- 深入理解了 Python 的 GIL（全局解释器锁）机制。
+- 明确了“I/O 密集型用异步（asyncio），CPU 密集型用多进程（multiprocessing）”的架构选择。
 
 
 </details>
