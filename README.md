@@ -188,4 +188,26 @@ my_api/
 - 明确了“I/O 密集型用异步（asyncio），CPU 密集型用多进程（multiprocessing）”的架构选择。
 
 
+### Day 11：PostgreSQL 升级与 Docker Compose 编排（2026-12-20）
+
+**今日目标**：将项目从单文件 SQLite 升级为企业级 PostgreSQL，并使用 Docker Compose 编排 API 与数据库双服务，实现一键启动与数据持久化。
+
+**实际完成**：
+1. **PostgreSQL 驱动与配置改造**：
+   - 安装 `psycopg[binary]` 驱动，并在 `requirements.txt` 中锁定版本。
+   - 改造 `database.py`：通过环境变量 `DATABASE_URL` 动态切换数据库。本地默认 SQLite，容器内注入 PostgreSQL 连接串，实现开发/部署环境解耦。
+2. **编写 `docker-compose.yml`**：
+   - 编排 `db`（postgres:16）与 `api` 两个服务。
+   - 配置 `healthcheck` 与 `depends_on: condition: service_healthy`，确保 API 在数据库健康后再启动。
+   - 使用 `pgdata` volume 实现 PostgreSQL 数据持久化。
+   - 通过环境变量将 `DATABASE_URL=postgresql+psycopg://...` 注入 API 容器。
+3. **构建与验证**：
+   - 解决镜像拉取超时（配置国内 registry-mirrors）。
+   - 无缓存重建 API 镜像，双容器成功启动（`db` healthy、`api` Up）。
+   - 验证 `/docs` 注册、登录、JWT 鉴权与 CRUD 全流程正常，并确认重启后数据持久化。
+
+**核心坑点与解决**：
+- **Windows 依赖混入 `requirements.txt`**：`pip freeze` 导出了 Windows 专属的 `pywin32`，在 Linux 容器中无对应包导致构建失败。删除该行或加平台标记 `; sys_platform == "win32"` 后解决。
+- **Docker 构建缓存未刷新**：修改 `requirements.txt` 后仍复用旧缓存。使用 `docker compose build --no-cache api` 强制重建解决。
+- **容器内缺少 PostgreSQL 驱动**：报 `ModuleNotFoundError: No module named 'psycopg'`。重新 `pip install "psycopg[binary]"` 并更新 `requirements.txt` 后重建镜像解决。
 </details>
