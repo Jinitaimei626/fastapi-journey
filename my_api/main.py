@@ -2,6 +2,7 @@ from my_api.database import Base, engine
 from my_api.exception import global_exception_handler, http_exception_handler
 from fastapi import FastAPI, HTTPException
 from my_api.routers import todos, users,concurrency
+import my_api.models
 
 app = FastAPI()
 
